@@ -1,0 +1,43 @@
+enum JenisKeuangan {
+  Pemasukkan
+  Pengeluaran
+}
+
+type Keuangan {
+  id_keuangan: Int!
+  jenis: JenisKeuangan!
+  sumber: String!
+  keterangan: String!
+  nilai: Int!
+  bukti: String!
+  created_at: DateTime!
+  # Foreign Key
+  id_user: String!
+  # Include Data
+  user: User
+}
+
+type Query {
+  keuangan: [Keuangan]!
+}
+
+type Mutation {
+  createKeuangan(
+    jenis: JenisKeuangan
+    sumber: String
+    keterangan: String
+    nilai: Int
+    bukti: String
+    id_user: String
+  ): String!
+  updateKeuangan(
+    id_keuangan: Int!
+    jenis: JenisKeuangan
+    sumber: String
+    keterangan: String
+    nilai: Int
+    bukti: String
+    id_user: String
+  ): String!
+  deleteKeuangan(id_keuangan: Int!): String!
+}

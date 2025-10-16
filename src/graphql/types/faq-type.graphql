@@ -1,0 +1,46 @@
+type Faq {
+  id_faq: Int!
+  pertanyaan: String!
+  Jawaban: String!
+  created_at: DateTime!
+  updated_at: DateTime!
+  # Foreign Key
+  id_user: String!
+  id_group_faq: Int!
+  # Include Data
+  user: User
+  group_faq: GroupFaq
+}
+
+type GroupFaq {
+  id_group_faq: Int!
+  nama_group: String!
+  created_at: DateTime!
+  updated_at: DateTime!
+  # Foreign Data
+  faq: [Faq]
+}
+
+type Query {
+  faq: [Faq]!
+  groupFaq: [GroupFaq]!
+}
+
+type Mutation {
+  createGroupFaq(nama_group: String): String!
+  updateGroupFaq(id_group_faq: ID!, nama_group: String): String!
+  deleteGroupFaq(id_group_faq: ID!): String!
+  createFaq(
+    pertanyaan: String
+    Jawaban: String
+    id_user: String
+    id_group_faq: Int!
+  ): String!
+  updateFaq(
+    id_faq: ID!
+    pertanyaan: String
+    Jawaban: String
+    id_user: String
+  ): String!
+  deleteFaq(id_faq: ID!): String!
+}

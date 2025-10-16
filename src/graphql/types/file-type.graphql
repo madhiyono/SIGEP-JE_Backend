@@ -1,0 +1,18 @@
+type adminDashboardDataResponse {
+  totalJemaat: Int!
+  totalPendeta: Int!
+  totalKeuangan: Int!
+  totalInventaris: Int!
+  totalBaptis: Int!
+  totalPenyerahanAnak: Int!
+  totalPernikahan: Int!
+  totalKematian: Int!
+}
+
+type Query {
+  adminDashboardData: adminDashboardDataResponse!
+}
+
+type Mutation {
+  deleteFile(jenis_file: String, nama_file: String): String!
+}

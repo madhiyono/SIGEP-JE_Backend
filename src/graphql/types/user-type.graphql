@@ -1,0 +1,148 @@
+enum JenisKelamin {
+  Pria
+  Wanita
+}
+
+enum Role {
+  User
+  Pendeta
+  Admin
+}
+
+enum StatusHidup {
+  Hidup
+  Meninggal
+}
+
+enum StatusPernikahan {
+  BelumMenikah
+  Menikah
+  CeraiMati
+}
+
+enum Pendidikan {
+  TidakSekolah
+  SD
+  SMP
+  SMA
+  SMK
+  D1
+  D2
+  D3
+  S1
+  S2
+  S3
+}
+
+type User {
+  id_user: ID!
+  nama_lengkap: String!
+  email_user: String!
+  no_telp: String
+  tempat_lahir: String
+  tanggal_lahir: DateTime
+  jenis_kelamin: JenisKelamin!
+  role: Role!
+  verify: Boolean!
+  pernikahan: Boolean!
+  # Foreign Key
+  id_detail_user: String!
+  id_baptis: String
+  # Include Data
+  detail_user: DetailUser
+}
+
+type DetailUser {
+  id_detail_user: ID!
+  alamat: String
+  rt_rw: String
+  kelurahan: String
+  kecamatan: String
+  kota_kabupaten: String
+  provinsi: String
+  kode_pos: String
+  status_hidup: StatusHidup!
+  status_pernikahan: StatusPernikahan!
+  asal_gereja: String
+  pendidikan: Pendidikan
+  # Foreign Key
+  id_pekerjaan: Int
+  # Include Data
+  pekerjaan: Pekerjaan
+}
+
+type Pekerjaan {
+  id_pekerjaan: Int!
+  nama_pekerjaan: String!
+  created_at: DateTime!
+  updated_at: DateTime!
+}
+
+type LogUser {
+  id_log: ID!
+  event: String!
+  created_at: DateTime!
+  # Foreign Key
+  id_user: String!
+  # Include Data
+  user: User
+}
+
+type Query {
+  pekerjaan: [Pekerjaan]!
+  users: [User]!
+  user(id_user: ID!): User
+  logs(id_user: String!): [LogUser]!
+}
+
+type UserTokenData {
+  id: String
+  name: String
+  email: String
+  role: String
+  baptis: Boolean
+  pernikahan: String
+}
+
+type AuthResponse {
+  token: String
+  user: UserTokenData
+}
+
+type Mutation {
+  login(email: String): String!
+  register(
+    nama_lengkap: String
+    email: String
+    jenis_kelamin: JenisKelamin
+  ): String!
+  verifyToken(email: String, token: String, param: String): AuthResponse!
+  resendToken(email: String, param: String): String!
+  createPekerjaan(nama_pekerjaan: String!): String!
+  updatePekerjaan(id_pekerjaan: ID!, nama_pekerjaan: String!): String!
+  deletePekerjaan(id_pekerjaan: ID!): String!
+  updateUserRole(id_user: ID!, role: Role!): String!
+  deleteUser(id_detail_user: ID!): String!
+  updateKredensialProfile(
+    id_user: ID!
+    nama_lengkap: String!
+    no_telp: String
+    tempat_lahir: String
+    tanggal_lahir: DateTime
+    jenis_kelamin: JenisKelamin!
+  ): AuthResponse!
+  updateDetailProfile(
+    id_user: ID!
+    alamat: String
+    rt_rw: String
+    kelurahan: String
+    kecamatan: String
+    kota_kabupaten: String
+    provinsi: String
+    kode_pos: String
+    status_pernikahan: StatusPernikahan!
+    asal_gereja: String
+    pendidikan: Pendidikan
+    id_pekerjaan: Int
+  ): String!
+}

@@ -1,0 +1,206 @@
+enum StatusLayanan {
+  BelumProses
+  Proses
+  Selesai
+  Ditolak
+}
+
+type Baptis {
+  id_baptis: ID!
+  pas_foto: String!
+  status: StatusLayanan!
+  baptis_tanggal: Date
+  baptis_tempat: String
+  created_at: DateTime!
+  updated_at: DateTime!
+  # Foreign Key
+  id_sertifikat: String
+  id_user_pendeta: String
+  id_user_ayah: String
+  id_user_ibu: String
+  # Include Data
+  pendeta: User
+  ayah: User
+  ibu: User
+  user_baptis: User
+  sertifikat: Sertifikat
+}
+
+type PenyerahanAnak {
+  id_penyerahan_anak: ID!
+  nama_lengkap: String!
+  jenis_kelamin: JenisKelamin!
+  tempat_lahir: String!
+  tanggal_lahir: Date!
+  pas_foto_anak: String!
+  akta_kelahiran_anak: String!
+  status: StatusLayanan!
+  tempat_pemberkatan: String
+  tanggal_pemberkatan: Date
+  created_at: DateTime!
+  updated_at: DateTime!
+  # Foreign Key
+  id_sertifikat: String
+  id_user_pendeta: String
+  id_user_ayah: String
+  id_user_ibu: String
+  # Include Data
+  pendeta: User
+  ayah: User
+  ibu: User
+  sertifikat: Sertifikat
+}
+
+type Pernikahan {
+  id_pernikahan: ID!
+  status: StatusLayanan!
+  gereja_nikah: String
+  datetime_nikah: DateTime
+  created_at: DateTime!
+  updated_at: DateTime!
+  # Foreign Key
+  id_detail_pernikahan: String!
+  id_sertifikat: String
+  id_user_pendeta: String
+  id_user_pria: String
+  id_user_wanita: String
+  id_user_ayah_pria: String
+  id_user_ibu_pria: String
+  id_user_ayah_wanita: String
+  id_user_ibu_wanita: String
+  # Include Data
+  detail_pernikahan: DetailPernikahan!
+  pendeta: User
+  pria: User
+  wanita: User
+  ayah_pria: User
+  ibu_pria: User
+  ayah_wanita: User
+  ibu_wanita: User
+  sertifikat: Sertifikat
+}
+
+type DetailPernikahan {
+  id_detail_pernikahan: ID!
+  nama_saksi_a: String!
+  tempat_lahir_saksi_a: String!
+  tanggal_lahir_saksi_a: Date!
+  gereja_saksi_a: String!
+  nama_saksi_b: String!
+  tempat_lahir_saksi_b: String!
+  tanggal_lahir_saksi_b: Date!
+  gereja_saksi_b: String!
+  petugas_catatan_sipil: String
+  datetime_catatan_sipil: DateTime
+  lokasi_catatan_sipil: String
+  # Foreign Key
+  id_pekerjaan_saksi_a: Int
+  id_pekerjaan_saksi_b: Int
+  # Include Data
+  pekerjaan_saksi_a: Pekerjaan
+  pekerjaan_saksi_b: Pekerjaan
+}
+
+type Kematian {
+  id_kematian: ID!
+  datetime_kematian: DateTime
+  surat_kematian: String
+  lokasi_ibadah: String
+  created_at: DateTime!
+  # Foreign Key
+  id_user: String!
+  id_user_pelapor: String!
+  id_user_pendeta: String
+  # Include Data
+  user: User
+  user_pelapor: User
+  user_pendeta: User
+}
+
+type LayananResponse {
+  baptis: [Baptis]!
+  penyerahanAnak: [PenyerahanAnak]!
+  pernikahan: [Pernikahan]!
+}
+
+type Query {
+  baptis: [Baptis]!
+  penyerahanAnak: [PenyerahanAnak]!
+  pernikahan: [Pernikahan]!
+  kematian: [Kematian]!
+  layanan(id_user: String!): LayananResponse!
+}
+
+type Mutation {
+  createBaptis(
+    id_user: String!
+    id_user_ayah: String!
+    id_user_ibu: String!
+    pas_foto: String!
+  ): AuthResponse!
+  createPenyerahanAnak(
+    nama_lengkap: String!
+    jenis_kelamin: JenisKelamin!
+    tempat_lahir: String!
+    tanggal_lahir: Date!
+    pas_foto_anak: String!
+    akta_kelahiran_anak: String!
+    id_user_ayah: String!
+    id_user_ibu: String!
+  ): String!
+  createPernikahan(
+    id_self: String!
+    id_user_pria: String!
+    id_user_wanita: String!
+    id_user_ayah_pria: String!
+    id_user_ibu_pria: String!
+    id_user_ayah_wanita: String!
+    id_user_ibu_wanita: String!
+    nama_saksi_a: String!
+    tempat_lahir_saksi_a: String!
+    tanggal_lahir_saksi_a: Date!
+    gereja_saksi_a: String!
+    nama_saksi_b: String!
+    tempat_lahir_saksi_b: String!
+    tanggal_lahir_saksi_b: Date!
+    gereja_saksi_b: String!
+    id_pekerjaan_saksi_a: Int!
+    id_pekerjaan_saksi_b: Int!
+  ): AuthResponse!
+  createKematian(
+    datetime_kematian: DateTime
+    surat_kematian: String
+    lokasi_ibadah: String
+    id_user: String!
+    id_user_pelapor: String!
+    id_user_pendeta: String
+  ): String!
+  updateBaptis(
+    id_baptis: String!
+    baptis_tanggal: Date
+    baptis_tempat: String
+    id_user_pendeta: String
+    status: StatusLayanan!
+  ): String!
+  updatePenyerahanAnak(
+    id_penyerahan_anak: String!
+    tanggal_pemberkatan: Date
+    tempat_pemberkatan: String
+    id_user_pendeta: String
+    status: StatusLayanan!
+  ): String!
+  updatePernikahan(
+    id_pernikahan: String!
+    datetime_nikah: DateTime
+    gereja_nikah: String
+    petugas_catatan_sipil: String
+    datetime_catatan_sipil: DateTime
+    lokasi_catatan_sipil: String
+    id_user_pendeta: String
+    status: StatusLayanan!
+  ): String!
+  deleteBaptis(id_baptis: ID!): String!
+  deletePenyerahanAnak(id_penyerahan_anak: ID!): String!
+  deletePernikahan(id_detail_pernikahan: ID!): String!
+  deleteKematian(id_kematian: ID!): String!
+}

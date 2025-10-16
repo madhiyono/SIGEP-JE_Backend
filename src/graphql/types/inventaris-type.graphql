@@ -1,0 +1,36 @@
+type Inventaris {
+  id_inventaris: Int!
+  nama_barang: String!
+  jumlah: Int!
+  lokasi: String!
+  keterangan: String!
+  created_at: DateTime!
+  updated_at: DateTime!
+  # Foreign Key
+  id_user: String!
+  # Include Data
+  user: User
+}
+
+type Query {
+  inventaris: [Inventaris]!
+}
+
+type Mutation {
+  createInventaris(
+    nama_barang: String
+    jumlah: Int
+    lokasi: String
+    keterangan: String
+    id_user: String
+  ): String!
+  updateInventaris(
+    id_inventaris: Int!
+    nama_barang: String
+    jumlah: Int
+    lokasi: String
+    keterangan: String
+    id_user: String
+  ): String!
+  deleteInventaris(id_inventaris: Int!): String!
+}

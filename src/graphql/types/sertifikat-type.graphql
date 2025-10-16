@@ -1,0 +1,31 @@
+type Sertifikat {
+  id_sertifikat: ID!
+  file: String!
+  unique_id: String!
+  created_at: DateTime!
+}
+
+type Query {
+  sertifikat(unique_id: String!): Sertifikat
+}
+
+type Mutation {
+  sertifikatBaptis(
+    idSertifikat: String
+    id_baptis: String!
+    file: String!
+    unique_id: String!
+  ): String!
+  sertifikatPenyerahanAnak(
+    idSertifikat: String
+    id_penyerahan_anak: String!
+    file: String!
+    unique_id: String!
+  ): String!
+  sertifikatPernikahan(
+    idSertifikat: String
+    id_pernikahan: String!
+    file: String!
+    unique_id: String!
+  ): String!
+}

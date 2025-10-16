@@ -1,0 +1,67 @@
+enum JenisEvent {
+  Acara
+  Kegiatan
+}
+
+type Event {
+  id_event: ID!
+  nama_event: String!
+  jenis_event: JenisEvent!
+  datetime_mulai: DateTime!
+  datetime_selesai: DateTime!
+  lokasi: String!
+  keterangan: String!
+  created_at: DateTime!
+  updated_at: DateTime!
+  # Foreign Key
+  id_kategori_event: Int!
+  id_user: String!
+  # Include Data
+  kategori_event: KategoriEvent
+  author: User
+}
+
+type KategoriEvent {
+  id_kategori_event: ID!
+  kategori_event: String!
+  keterangan: String!
+  created_at: DateTime!
+  updated_at: DateTime!
+}
+
+type Query {
+  events: [Event]!
+  event(id_event: ID!): Event
+  kategoriEvent: [KategoriEvent]!
+}
+
+type Mutation {
+  createKategoriEvent(kategori_event: String!, keterangan: String!): String!
+  updateKategoriEvent(
+    id_kategori_event: ID!
+    kategori_event: String!
+    keterangan: String!
+  ): String!
+  deleteKategoriEvent(id_kategori_event: ID!): String!
+  createEvent(
+    nama_event: String!
+    jenis_event: JenisEvent!
+    datetime_mulai: DateTime!
+    datetime_selesai: DateTime!
+    lokasi: String!
+    keterangan: String!
+    id_kategori_event: Int!
+    id_user: String!
+  ): String!
+  updateEvent(
+    id_event: ID!
+    nama_event: String!
+    jenis_event: JenisEvent!
+    datetime_mulai: DateTime!
+    datetime_selesai: DateTime!
+    lokasi: String!
+    keterangan: String!
+    id_user: String!
+  ): String!
+  deleteEvent(id_event: ID!): String!
+}

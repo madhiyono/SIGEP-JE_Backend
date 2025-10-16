@@ -1,0 +1,42 @@
+enum JenisPost {
+  Pengumuman
+  Renungan
+}
+
+type Post {
+  id_post: ID!
+  jenis_post: JenisPost!
+  judul_post: String!
+  gambar_post: String!
+  isi_post: String!
+  created_at: DateTime!
+  updated_at: DateTime!
+  # Foreign Key
+  id_user: String!
+  # Include Data
+  author: User
+}
+
+type Query {
+  allPosts: [Post]!
+  posts(jenis_post: JenisPost!): [Post]!
+  post(id_post: ID!): Post
+}
+
+type Mutation {
+  createPost(
+    judul_post: String
+    jenis_post: String
+    gambar_post: String
+    isi_post: String
+    id_user: String
+  ): String!
+  updatePost(
+    id_post: ID!
+    judul_post: String
+    gambar_post: String
+    isi_post: String
+    id_user: String
+  ): String!
+  deletePost(id_post: ID!): String!
+}
