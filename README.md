@@ -183,4 +183,8 @@ From `package.json`:
 
 ## License
 
-Internal project. No explicit license provided.
+This project is licensed under the MIT License.
+
+Copyright (c) 2025 GPdI El-Shaddai Bangkam & Madhiyono
+
+See the LICENSE file for full license text.
