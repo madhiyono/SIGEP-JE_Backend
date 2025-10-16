@@ -178,7 +178,7 @@ From `package.json`:
 
 - Gmail SMTP: for accounts with 2FA, create an App Password and set it as `SMTP_PASSWORD`.
 - File storage: ensure the process has write/delete permissions for `./temp` and `./public/**`.
-- Admin seed: the seeder creates an Admin user named “Administrator” with email `fis160@gmail.com` (login via OTP).
+- Admin seed: the seeder creates an Admin user named “Administrator” with email `admin@example.com` (login via OTP).
 - If you prefer loading `.env` at runtime, add `dotenv` and call `require('dotenv').config()` at app startup.
 
 ## License
