@@ -1,6 +1,6 @@
 {
   "name": "gpdibangkam-server",
-  "description": "",
+  "description": "GraphQL backend for SIGEP‑JE (GPdI El‑Shaddai Bangkam): Express + Apollo Server v4, Prisma (PostgreSQL), file uploads, email OTP auth.",
   "version": "1.0.0",
   "scripts": {
     "dev": "nodemon src/index.js",
