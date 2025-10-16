@@ -1,0 +1,416 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum JenisPost {
+  Pengumuman
+  Renungan
+}
+
+enum JenisEvent {
+  Acara
+  Kegiatan
+}
+
+enum JenisKelamin {
+  Pria
+  Wanita
+}
+
+enum Role {
+  User
+  Pendeta
+  Admin
+}
+
+enum StatusHidup {
+  Hidup
+  Meninggal
+}
+
+enum StatusPernikahan {
+  BelumMenikah @map("Belum Menikah")
+  Menikah
+  CeraiMati @map("Cerai Mati")
+}
+
+enum Pendidikan {
+  TidakSekolah  @map("Tidak Sekolah")
+  SD
+  SMP  @map("SMP / SLTP")
+  SMA  @map("SMA / SLTA")
+  SMK
+  D1
+  D2
+  D3
+  S1
+  S2
+  S3
+}
+
+enum JenisKeuangan {
+  Pemasukkan
+  Pengeluaran
+}
+
+enum StatusLayanan {
+  BelumProses @map("Belum Diproses")
+  Proses
+  Selesai
+  Ditolak
+}
+
+model Posts {
+  id_post  String  @id  @db.VarChar(20)
+  jenis_post  JenisPost
+  judul_post  String  @db.VarChar(100)
+  gambar_post  String  @db.VarChar(100)
+  isi_post  String  @db.Text
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt
+  // =================================================
+  id_user  String  @db.VarChar(10)  @default("Anonymous")
+  author  Users  @relation(fields: [id_user], references: [id_user], onDelete: SetDefault)
+
+  @@map("tb_posts")
+}
+
+model Events {
+  id_event  String  @id  @db.VarChar(20)
+  nama_event  String  @db.VarChar(100)
+  jenis_event  JenisEvent
+  datetime_mulai  DateTime
+  datetime_selesai  DateTime
+  lokasi  String  @db.VarChar(50)
+  keterangan  String  @db.Text
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt
+  // =================================================
+  id_kategori_event  Int
+  kategori_event  KategoriEvent  @relation(fields: [id_kategori_event], references: [id_kategori_event], onDelete: Cascade)
+  // =================================================
+  id_user  String  @db.VarChar(10)  @default("Anonymous")
+  author  Users  @relation(fields: [id_user], references: [id_user], onDelete: SetDefault)
+
+  @@map("tb_events")
+}
+
+model KategoriEvent {
+  id_kategori_event  Int  @id  @default(autoincrement())
+  kategori_event  String  @db.VarChar(20)
+  keterangan  String  @db.Text
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt
+  // =================================================
+  events  Events[]
+
+  @@map("tb_kategori_event")
+}
+
+model Users {
+  id_user  String  @id  @db.VarChar(10)
+  nama_lengkap  String  @db.VarChar(100)
+  email_user  String  @db.VarChar(100)  @unique
+  no_telp  String?  @db.VarChar(13)
+  tempat_lahir  String?  @db.VarChar(50)
+  tanggal_lahir  DateTime?  @db.Date
+  jenis_kelamin  JenisKelamin
+  role  Role  @default(User)
+  verify  Boolean  @default(false)
+  pernikahan  Boolean  @default(false)
+  // =================================================
+  id_detail_user  String  @db.VarChar(10)  @unique
+  detail_user  DetailUser  @relation(fields: [id_detail_user], references: [id_detail_user], onDelete: Cascade)
+  // =================================================
+  id_baptis  String?  @db.VarChar(10)  @unique
+  baptis  Baptis?  @relation("Baptis", fields: [id_baptis], references: [id_baptis], onDelete: SetNull)
+  // =================================================
+  events  Events[]
+  posts  Posts[]
+  baptis_user_pendeta  Baptis[] @relation("Relasi Baptis Pendeta")
+  baptis_user_ayah  Baptis[]  @relation("Relasi Baptis Ayah")
+  baptis_user_ibu  Baptis[]  @relation("Relasi Baptis Ibu")
+  penyerahan_anak_user_pendeta  PenyerahanAnak[]  @relation("PenyerahanAnak User Pendeta")
+  penyerahan_anak_user_ayah  PenyerahanAnak[]  @relation("PenyerahanAnak User Ayah")
+  penyerahan_anak_user_ibu  PenyerahanAnak[]  @relation("PenyerahanAnak User Ibu")
+  pernikahan_user_pendeta  Pernikahan[]  @relation("Pernikahan User Pendeta")
+  pernikahan_user_pria  Pernikahan[]  @relation("Pernikahan User Pria")
+  pernikahan_user_wanita  Pernikahan[]  @relation("Pernikahan User Wanita")
+  pernikahan_user_ayah_pria  Pernikahan[]  @relation("Relasi Pernikahan Ayah Pria")
+  pernikahan_user_ibu_pria  Pernikahan[]  @relation("Relasi Pernikahan Ibu Pria")
+  pernikahan_user_ayah_wanita  Pernikahan[]  @relation("Relasi Pernikahan Ayah Wanita")
+  pernikahan_user_ibu_wanita  Pernikahan[]  @relation("Relasi Pernikahan Ibu Wanita")
+  kematian_user  Kematian?  @relation("Kematian User")
+  pelapor_kematian_user  Kematian[]  @relation("Pelapor Kematian User")
+  pendeta_kematian_user  Kematian[]  @relation("Pendeta Kematian User")
+  faq  FAQ[]
+  keuangan Keuangan[]
+  inventaris Inventaris[]
+  log_user  LogUser[]
+ 
+  @@map("tb_users")
+}
+
+model DetailUser {
+  id_detail_user  String  @id  @db.VarChar(10)
+  alamat  String?  @db.Text
+  rt_rw  String?  @db.VarChar(5)
+  kelurahan  String?  @db.VarChar(30)
+  kecamatan  String?  @db.VarChar(30)
+  kota_kabupaten  String?  @db.VarChar(30)
+  provinsi  String?  @db.VarChar(30)
+  kode_pos  String?  @db.VarChar(5)
+  status_hidup  StatusHidup  @default(Hidup)
+  status_pernikahan  StatusPernikahan  @default(BelumMenikah)
+  asal_gereja  String?  @db.VarChar(50)
+  pendidikan  Pendidikan?
+  // =================================================
+  id_pekerjaan  Int?
+  pekerjaan  Pekerjaan?  @relation(fields: [id_pekerjaan], references: [id_pekerjaan], onDelete: SetNull)
+  // =================================================
+  User  Users?
+
+  @@map("tb_detail_user")
+}
+
+model Pekerjaan {
+  id_pekerjaan  Int  @id  @default(autoincrement())
+  nama_pekerjaan  String  @db.VarChar(30)
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt
+  // =================================================
+  user DetailUser[]
+  detail_pernikahan_saksi_a  DetailPernikahan[]  @relation("DetailPernikahan Saksi A")
+  detail_pernikahan_saksi_b  DetailPernikahan[]  @relation("DetailPernikahan Saksi B")
+
+  @@map("tb_pekerjaan")
+}
+
+model Sertifikat {
+  id_sertifikat  String  @id  @db.VarChar(10)
+  file  String  @db.VarChar(150)
+  unique_id  String  @db.VarChar(20)
+  created_at  DateTime  @default(now())
+  // =================================================
+  baptis  Baptis?
+  penyerahan_anak  PenyerahanAnak?
+  pernikahan  Pernikahan?
+
+  @@map("tb_sertifikat")
+}
+
+model Baptis {
+  id_baptis  String  @id  @db.VarChar(10)
+  pas_foto  String  @db.VarChar(150)
+  status  StatusLayanan  @default(BelumProses)
+  baptis_tanggal  DateTime?  @db.Date
+  baptis_tempat  String?  @db.VarChar(30)
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt
+  // =================================================
+  id_sertifikat  String?  @db.VarChar(10)  @unique
+  sertifikat  Sertifikat?  @relation(fields: [id_sertifikat], references: [id_sertifikat], onDelete: SetNull)
+  // =================================================
+  id_user_pendeta  String?  @db.VarChar(10)
+  pendeta  Users?  @relation("Relasi Baptis Pendeta", fields: [id_user_pendeta], references: [id_user], onDelete: SetNull)
+  // =================================================
+  id_user_ayah  String?  @db.VarChar(10)
+  ayah  Users?  @relation("Relasi Baptis Ayah", fields: [id_user_ayah], references: [id_user], onDelete: SetNull)
+  // =================================================
+  id_user_ibu  String?  @db.VarChar(10)
+  ibu  Users?  @relation("Relasi Baptis Ibu", fields: [id_user_ibu], references: [id_user], onDelete: SetNull)
+  // =================================================
+  user_baptis  Users?  @relation("Baptis")
+
+  @@map("tb_baptis")
+}
+
+model PenyerahanAnak {
+  id_penyerahan_anak  String  @id  @db.VarChar(10)
+  nama_lengkap  String  @db.VarChar(100)
+  jenis_kelamin  JenisKelamin
+  tempat_lahir  String  @db.VarChar(50)
+  tanggal_lahir  DateTime  @db.Date
+  pas_foto_anak  String  @db.VarChar(150)
+  akta_kelahiran_anak  String  @db.VarChar(150)
+  status  StatusLayanan  @default(BelumProses)
+  tempat_pemberkatan  String?  @db.VarChar(30)
+  tanggal_pemberkatan  DateTime?  @db.Date
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt
+  // =================================================
+  id_sertifikat  String?  @db.VarChar(10)  @unique
+  sertifikat  Sertifikat?  @relation(fields: [id_sertifikat], references: [id_sertifikat], onDelete: SetNull)
+  // =================================================
+  id_user_pendeta  String?  @db.VarChar(10)
+  pendeta  Users?  @relation("PenyerahanAnak User Pendeta", fields: [id_user_pendeta], references: [id_user], onDelete: SetNull)
+  // =================================================
+  id_user_ayah  String?  @db.VarChar(10)
+  ayah  Users?  @relation("PenyerahanAnak User Ayah", fields: [id_user_ayah], references: [id_user], onDelete: SetNull)
+  // =================================================
+  id_user_ibu  String?  @db.VarChar(10)
+  ibu  Users?  @relation("PenyerahanAnak User Ibu", fields: [id_user_ibu], references: [id_user], onDelete: SetNull)
+
+  @@map("tb_penyerahan_anak")
+}
+
+model Pernikahan {
+  id_pernikahan  String  @id  @db.VarChar(10)
+  status  StatusLayanan  @default(BelumProses)
+  gereja_nikah  String?  @db.VarChar(30)
+  datetime_nikah  DateTime?
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt
+  // =================================================
+  id_detail_pernikahan  String  @db.VarChar(10)  @unique
+  detail_pernikahan  DetailPernikahan  @relation(fields: [id_detail_pernikahan], references: [id_detail_pernikahan], onDelete: Cascade)
+  // =================================================
+  id_sertifikat  String?  @db.VarChar(10)  @unique
+  sertifikat  Sertifikat?  @relation(fields: [id_sertifikat], references: [id_sertifikat], onDelete: SetNull)
+  // =================================================
+  id_user_pendeta  String?  @db.VarChar(10)
+  pendeta  Users?  @relation("Pernikahan User Pendeta", fields: [id_user_pendeta], references: [id_user], onDelete: SetNull)
+  // =================================================
+  id_user_pria  String?  @db.VarChar(10)
+  pria  Users?  @relation("Pernikahan User Pria", fields: [id_user_pria], references: [id_user], onDelete: SetNull)
+  // =================================================
+  id_user_wanita  String?  @db.VarChar(10)
+  wanita  Users?  @relation("Pernikahan User Wanita", fields: [id_user_wanita], references: [id_user], onDelete: SetNull)
+  // =================================================
+  id_user_ayah_pria  String?  @db.VarChar(10)
+  ayah_pria  Users?  @relation("Relasi Pernikahan Ayah Pria", fields: [id_user_ayah_pria], references: [id_user], onDelete: SetNull)
+  // =================================================
+  id_user_ibu_pria  String?  @db.VarChar(10)
+  ibu_pria  Users?  @relation("Relasi Pernikahan Ibu Pria", fields: [id_user_ibu_pria], references: [id_user], onDelete: SetNull)
+  // =================================================
+  id_user_ayah_wanita  String?  @db.VarChar(10)
+  ayah_wanita  Users?  @relation("Relasi Pernikahan Ayah Wanita", fields: [id_user_ayah_wanita], references: [id_user], onDelete: SetNull)
+  // =================================================
+  id_user_ibu_wanita  String?  @db.VarChar(10)
+  ibu_wanita  Users?  @relation("Relasi Pernikahan Ibu Wanita", fields: [id_user_ibu_wanita], references: [id_user], onDelete: SetNull)
+
+  @@map("tb_pernikahan")
+}
+
+model DetailPernikahan {
+  id_detail_pernikahan  String  @id  @db.VarChar(10)
+  nama_saksi_a  String  @db.VarChar(100)
+  tempat_lahir_saksi_a  String  @db.VarChar(50)
+  tanggal_lahir_saksi_a  DateTime  @db.Date
+  gereja_saksi_a  String  @db.VarChar(50)
+  nama_saksi_b  String  @db.VarChar(100)
+  tempat_lahir_saksi_b  String  @db.VarChar(50)
+  tanggal_lahir_saksi_b  DateTime  @db.Date
+  gereja_saksi_b  String  @db.VarChar(50)
+  petugas_catatan_sipil  String?  @db.VarChar(100)
+  datetime_catatan_sipil  DateTime?
+  lokasi_catatan_sipil  String?  @db.VarChar(50)
+  // =================================================
+  id_pekerjaan_saksi_a  Int?
+  pekerjaan_saksi_a  Pekerjaan?  @relation("DetailPernikahan Saksi A", fields: [id_pekerjaan_saksi_a], references: [id_pekerjaan], onDelete: SetNull)
+  // =================================================
+  id_pekerjaan_saksi_b  Int?
+  pekerjaan_saksi_b  Pekerjaan?  @relation("DetailPernikahan Saksi B", fields: [id_pekerjaan_saksi_b], references: [id_pekerjaan], onDelete: SetNull)
+  // =================================================
+  pernikahan  Pernikahan?
+
+  @@map("tb_detail_pernikahan")
+}
+
+model Kematian {
+  id_kematian  String  @id  @db.VarChar(10)
+  datetime_kematian  DateTime?
+  surat_kematian  String?  @db.VarChar(150)
+  lokasi_ibadah  String?  @db.VarChar(30)
+  created_at  DateTime  @default(now())
+  // =================================================
+  id_user  String  @db.VarChar(10)  @unique
+  user  Users  @relation("Kematian User", fields: [id_user], references: [id_user], onDelete: Cascade)
+  // =================================================
+  id_user_pelapor  String  @db.VarChar(10)  @default("Anonymous")
+  user_pelapor  Users  @relation("Pelapor Kematian User", fields: [id_user_pelapor], references: [id_user], onDelete: SetDefault)
+  // =================================================
+  id_user_pendeta  String?  @db.VarChar(10)  @default("Anonymous")
+  user_pendeta  Users?  @relation("Pendeta Kematian User", fields: [id_user_pendeta], references: [id_user], onDelete: SetDefault)
+
+  @@map("tb_kematian")
+}
+
+model FAQ {
+  id_faq  Int  @id  @default(autoincrement())
+  pertanyaan  String  @db.Text
+  Jawaban  String  @db.Text
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt
+  // =================================================
+  id_user  String  @db.VarChar(10)  @default("Anonymous")
+  user  Users  @relation(fields: [id_user], references: [id_user], onDelete: SetDefault)
+  // =================================================
+  id_group_faq  Int
+  group_faq  GroupFAQ  @relation(fields: [id_group_faq], references: [id_group_faq], onDelete: Cascade)
+
+  @@map("tb_faq")
+}
+
+model GroupFAQ {
+  id_group_faq  Int  @id  @default(autoincrement())
+  nama_group  String  @db.VarChar(50)
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt
+  // =================================================
+  faq  FAQ[]
+
+  @@map("tb_group_faq")
+}
+
+model Keuangan {
+  id_keuangan  Int  @id  @default(autoincrement())
+  jenis  JenisKeuangan
+  sumber  String  @db.VarChar(100)
+  keterangan  String  @db.Text
+  nilai  Int @db.Integer
+  bukti  String  @db.VarChar(100)
+  created_at  DateTime  @default(now())
+  // =================================================
+  id_user  String  @db.VarChar(10)  @default("Anonymous")
+  user  Users  @relation(fields: [id_user], references: [id_user], onDelete: SetDefault)
+
+  @@map("tb_keuangan")
+}
+
+model LogUser {
+  id_log  Int  @id  @default(autoincrement())
+  event  String  @db.Text
+  created_at  DateTime  @default(now())
+  // =================================================
+  id_user  String  @db.VarChar(10)  @default("Anonymous")
+  user  Users  @relation(fields: [id_user], references: [id_user], onDelete: SetDefault)
+
+  @@map("log_users")
+}
+
+model Inventaris {
+  id_inventaris  Int  @id  @default(autoincrement())
+  nama_barang  String  @db.VarChar(100)
+  jumlah  Int @db.SmallInt
+  lokasi  String  @db.VarChar(30)
+  keterangan  String  @db.Text
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt
+  // =================================================
+  id_user  String  @db.VarChar(10)  @default("Anonymous")
+  user  Users  @relation(fields: [id_user], references: [id_user], onDelete: SetDefault)
+
+  @@map("tb_inventaris")
+}
